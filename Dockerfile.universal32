@@ -22,6 +22,7 @@ RUN dpkg --add-architecture armhf && \
     libgles2-mesa-dev:armhf \
     libegl1-mesa-dev:armhf \
     libudev-dev:armhf \
+    libvulkan-dev:armhf \
     kmod \
     && rm -rf /var/lib/apt/lists/*
 

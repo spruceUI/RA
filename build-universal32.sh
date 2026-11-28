@@ -41,14 +41,15 @@ export CXXFLAGS="$CXXFLAGS -O3 -ffunction-sections -fdata-sections -flto=auto -D
 export LDFLAGS="$LDFLAGS -Wl,--gc-sections -flto=auto"
 
 # Configure for universal armhf binary
-# Uses SDL2 + EGL + GLES — no Vulkan (no 32-bit Vulkan drivers on target devices)
+# Uses SDL2 + EGL + GLES + Vulkan. Vulkan is loaded at runtime, for devices with
+# a 32-bit Vulkan driver (dArkMoss rk3326 on 5.10).
 CFLAGS="$CFLAGS" \
 CXXFLAGS="$CXXFLAGS" \
 LDFLAGS="$LDFLAGS" \
 ./configure --host=arm-linux-gnueabihf \
     --disable-x11 \
     --disable-wayland \
-    --disable-vulkan \
+    --enable-vulkan \
     --disable-opengl \
     --disable-qt \
     --disable-kms \
