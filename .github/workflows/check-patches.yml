@@ -19,6 +19,10 @@ jobs:
             ref: v1.22.2
             dirs: patches/common
             crlf: false
+          - name: a133p
+            ref: v1.22.2
+            dirs: patches/common patches/a133p
+            crlf: false
           - name: a30
             ref: v1.22.2
             dirs: patches/common patches/a30

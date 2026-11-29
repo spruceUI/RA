@@ -14,13 +14,14 @@ fi
 
 cd RetroArch
 
-# Apply common patches
-if [ -d /patches/common ] && ls /patches/common/*.patch 1>/dev/null 2>&1; then
-    for patch in /patches/common/*.patch; do
-        echo "Applying: $(basename "$patch")"
+# Apply common patches, then the target's own (EXTRA_PATCHES names a folder under /patches)
+for dir in common $EXTRA_PATCHES; do
+    [ -d "/patches/$dir" ] || { echo "FATAL: no /patches/$dir" >&2; exit 1; }
+    for patch in "/patches/$dir"/*.patch; do
+        echo "Applying: $dir/$(basename "$patch")"
         git apply "$patch"
     done
-fi
+done
 
 # Stage the shared IGM sources on top of the patched tree
 cp -r /common_src/* .

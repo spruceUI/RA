@@ -16,6 +16,11 @@ jobs:
     with:
       retroarch_version: ${{ inputs.retroarch_version }}
 
+  a133p:
+    uses: ./.github/workflows/build-a133p.yml
+    with:
+      retroarch_version: ${{ inputs.retroarch_version }}
+
   a30:
     uses: ./.github/workflows/build-a30.yml
     with:
