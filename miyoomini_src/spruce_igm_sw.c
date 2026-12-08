@@ -143,11 +143,10 @@ static void fill_rect_solid(uint32_t *buf, unsigned pitch,
  * panel grows. There is no TTF here, so font.path and the font sizes do nothing. */
 static int draw_char(uint32_t *buf, unsigned pitch,
       unsigned scr_w, unsigned scr_h,
-      int x, int y, char ch, uint32_t color,
+      int x, int y, uint32_t symbol, uint32_t color,
       bitmapfont_lut_t *font, int gs)
 {
    int i, j, sx, sy;
-   unsigned symbol = (unsigned char)ch;
    bool *lut;
 
    if (!font || symbol >= font->glyph_max)
@@ -180,22 +179,39 @@ static int draw_char(uint32_t *buf, unsigned pitch,
    return FONT_WIDTH_STRIDE * gs;
 }
 
+/* Stops at the terminator even when a sequence is cut short. */
+static uint32_t next_symbol(const char **text)
+{
+   const unsigned char *p = (const unsigned char *)*text;
+   uint32_t c             = *p++;
+   int extra              = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
+
+   if (extra)
+      c &= 0x3F >> extra;
+   while (extra-- > 0 && (*p & 0xC0) == 0x80)
+      c = (c << 6) | (*p++ & 0x3F);
+   *text = (const char *)p;
+   return c;
+}
+
 static void draw_text(uint32_t *buf, unsigned pitch,
       unsigned scr_w, unsigned scr_h,
       int x, int y, const char *text, uint32_t color,
       bitmapfont_lut_t *font, int gs)
 {
    while (*text)
-   {
       x += draw_char(buf, pitch, scr_w, scr_h,
-            x, y, *text, color, font, gs);
-      text++;
-   }
+            x, y, next_symbol(&text), color, font, gs);
 }
 
 static int text_width(const char *text, int gs)
 {
-   return (int)strlen(text) * FONT_WIDTH_STRIDE * gs;
+   int n = 0;
+
+   for (; *text; text++)
+      if ((*text & 0xC0) != 0x80)
+         n++;
+   return n * FONT_WIDTH_STRIDE * gs;
 }
 
 /* ── Preview texture management ────────────────────────────── */
